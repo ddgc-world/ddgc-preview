@@ -108,6 +108,7 @@ document.getElementById('sign-form').addEventListener('submit', function(e){
   add(name+' (Recipient),',11,true);
   add('On '+date+'.',11,false);
   CLAUSES.forEach(function(c){ add(c[0],12,true); add(c[1],11,false); });
+  doc.addPage(); y=64;
   add('Signatures:',12,true);
   add('DISCLOSER: Michael Kamara',11,true);
   if(y>700){doc.addPage(); y=64;}
