@@ -107,15 +107,17 @@ document.getElementById('sign-form').addEventListener('submit', function(e){
   add('Recipient email: '+email,11,false);
   CLAUSES.forEach(function(c){ add(c[0],12,true); add(c[1],11,false); });
   add('Signatures:',12,true);
-  add('DISCLOSER: Michael Kamara',11,true);
+  add('DISCLOSER: Michael Kamara ___________________',11,true);
   if(y>700){doc.addPage(); y=64;}
   doc.addImage(DISCLOSER_SIG,'PNG',M,y,110,55); y+=65;
+  add('___________________',11,false);
   add('Founder, DDGC   Date: __/__/____',11,false);
   add('RECIPIENT:',11,true);
-  add('Name: '+name,11,false);
+  add('Name: '+name+' ___________________',11,false);
   add('Signature:',11,false);
   if(y>700){doc.addPage(); y=64;}
   doc.addImage(sigImg,'PNG',M,y,200,52); y+=62;
+  add('___________________',11,false);
   add('Date: '+date,11,false);
   doc.save('DDGC-NDA-signed-'+name.replace(/\s+/g,'-')+'.pdf');
   var subject=encodeURIComponent('DDGC NDA signed by '+name);
