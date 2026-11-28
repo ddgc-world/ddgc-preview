@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDGC NDA Admin</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:0 auto;padding:24px;line-height:1.6;color:#111}
+input{padding:10px;font-size:18px;width:160px;letter-spacing:4px}
+button{padding:10px 18px;font-size:16px;cursor:pointer;margin-left:8px}
+#list{display:none}
+#err{display:none;color:#b00}
+table{width:100%;border-collapse:collapse;margin-top:16px}
+th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}
+</style>
+</head>
+<body>
+<h1>DDGC NDA Admin</h1>
+<div id="gate">
+<p>Enter PIN to view signed NDAs.</p>
+<form id="pin-form">
+<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" required>
+<button type="submit">Unlock</button>
+</form>
+<p id="err">Wrong PIN.</p>
+</div>
+<div id="list">
+<h2>Signed NDAs</h2>
+<p id="count"></p>
+<table><thead><tr><th>Name</th><th>Date signed</th><th>PDF</th></tr></thead><tbody id="rows"></tbody></table>
+<p><a href="/NDA/">Back to NDA signing page</a></p>
+</div>
+<script>
+var PIN_HASH='eb9cf4c533aed16eebdc067ba1ef6a895e5098ec17a7a4aa8855d1cf496e6847';
+async function sha(s){ var b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join(''); }
+document.getElementById('pin-form').addEventListener('submit', async function(e){
+  e.preventDefault();
+  var h=await sha(document.getElementById('pin').value.trim());
+  if(h!==PIN_HASH){ document.getElementById('err').style.display='block'; return; }
+  document.getElementById('gate').style.display='none';
+  document.getElementById('list').style.display='block';
+  var res=await fetch('signatures.json');
+  var data=await res.json();
+  document.getElementById('count').textContent=data.length+' signed NDA(s).';
+  var rows=document.getElementById('rows');
+  data.forEach(function(d){
+    var tr=document.createElement('tr');
+    var td1=document.createElement('td'); td1.textContent=d.name;
+    var td2=document.createElement('td'); td2.textContent=d.date;
+    var td3=document.createElement('td');
+    if(d.file){ var a=document.createElement('a'); a.href='https://github.com/ddgc-world/NDA-/blob/main/'+encodeURIComponent(d.file); a.textContent='View PDF'; a.target='_blank'; td3.appendChild(a); }
+    else { td3.textContent='PDF to be added'; }
+    tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); rows.appendChild(tr);
+  });
+});
+</script>
+</body>
+</html>
