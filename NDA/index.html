@@ -85,6 +85,12 @@ document.getElementById('sign-form').addEventListener('submit', function(e){
   var date=document.getElementById('date').value;
   if(!hasSig){ alert('Please draw your signature in the box first.'); return; }
   var sigImg=canvas.toDataURL('image/png');
+  // Trim the drawn signature to its ink so the line sits right under it
+  var _c=document.createElement('canvas'); _c.width=canvas.width; _c.height=canvas.height;
+  var _x=_c.getContext('2d'); _x.drawImage(canvas,0,0);
+  var _d=_x.getImageData(0,0,_c.width,_c.height).data, _x0=_c.width,_y0=_c.height,_x1=0,_y1=0;
+  for(var _yy=0;_yy<_c.height;_yy++){ for(var _xx=0;_xx<_c.width;_xx++){ if(_d[(_yy*_c.width+_xx)*4+3]>10){ if(_xx<_x0)_x0=_xx; if(_xx>_x1)_x1=_xx; if(_yy<_y0)_y0=_yy; if(_yy>_y1)_y1=_yy; } } }
+  if(_x1>_x0 && _y1>_y0){ var _t=document.createElement('canvas'); _t.width=_x1-_x0+8; _t.height=_y1-_y0+8; _t.getContext('2d').drawImage(canvas,_x0-4,_y0-4,_t.width,_t.height,0,0,_t.width,_t.height); sigImg=_t.toDataURL('image/png'); }
   document.getElementById('recip-name').textContent=name;
   document.getElementById('recip-date').textContent=date;
   var jsPDF=window.jspdf.jsPDF;
@@ -107,16 +113,15 @@ document.getElementById('sign-form').addEventListener('submit', function(e){
   add('Recipient email: '+email,11,false);
   CLAUSES.forEach(function(c){ add(c[0],12,true); add(c[1],11,false); });
   add('Signatures:',12,true);
-  add('DISCLOSER: Michael Kamara ___________________',11,true);
+  add('DISCLOSER: Michael Kamara',11,true);
   if(y>700){doc.addPage(); y=64;}
   doc.addImage(DISCLOSER_SIG,'PNG',M,y,110,55); y+=65;
-  add('___________________',11,false);
-  add('Founder, DDGC   Date: __/__/____',11,false);
+  add('Founder, DDGC',11,false);
   add('RECIPIENT:',11,true);
-  add('Name: '+name+' ___________________',11,false);
+  add('Name: '+name,11,false);
   add('Signature:',11,false);
   if(y>700){doc.addPage(); y=64;}
-  doc.addImage(sigImg,'PNG',M,y,200,52); y+=62;
+  doc.addImage(sigImg,'PNG',M,y,200,52); y+=54;
   add('___________________',11,false);
   add('Date: '+date,11,false);
   doc.save('DDGC-NDA-signed-'+name.replace(/\s+/g,'-')+'.pdf');
