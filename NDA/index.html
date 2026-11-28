@@ -125,7 +125,11 @@ document.getElementById('sign-form').addEventListener('submit', function(e){
   var pdfBlob=doc.output('blob');
   var pdfUrl=URL.createObjectURL(pdfBlob);
   document.getElementById('open-pdf').addEventListener('click',function(){ window.open(pdfUrl,'_blank'); });
-  document.getElementById('download-pdf').addEventListener('click',function(){ var a=document.createElement('a'); a.href=pdfUrl; a.download=pdfName; a.click(); });
+  document.getElementById('download-pdf').addEventListener('click',function(){
+    var file=new File([pdfBlob], pdfName, {type:'application/pdf'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file], title:'DDGC NDA signed'}); }
+    else { var a=document.createElement('a'); a.href=pdfUrl; a.download=pdfName; document.body.appendChild(a); a.click(); a.remove(); }
+  });
   document.getElementById('done').style.display='block';
 });
 </script>
