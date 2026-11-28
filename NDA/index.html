@@ -127,7 +127,7 @@ document.getElementById('sign-form').addEventListener('submit', function(e){
   doc.save('DDGC-NDA-signed-'+name.replace(/\s+/g,'-')+'.pdf');
   var subject=encodeURIComponent('DDGC NDA signed by '+name);
   var body=encodeURIComponent('DDGC NDA signed.\n\nName: '+name+'\nEmail: '+email+'\nDate: '+date+'\n\nThe signed NDA PDF is attached.');
-  window.location.href='mailto:mdkamara@ddgc.world?subject='+subject+'&body='+body;
+  window.location.href='mailto:mdkamara@ddgc.world?cc=ddgc@muse.ai&subject='+subject+'&body='+body;
   document.getElementById('done').style.display='block';
 });
 </script>
