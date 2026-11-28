@@ -13,6 +13,8 @@ input{width:100%;padding:10px;font-size:16px;box-sizing:border-box}
 button{margin-top:20px;padding:12px 20px;font-size:16px;cursor:pointer}
 .note{background:#f4f4f4;padding:12px;border-left:4px solid #333}
 #done{display:none;background:#e8f5e9;padding:16px;margin-top:20px}
+#sig-pad{border:2px solid #333;width:100%;height:180px;touch-action:none;background:#fff;cursor:crosshair}
+#clear-sig{margin-top:8px;padding:6px 12px;font-size:14px}
 </style>
 </head>
 <body>
@@ -39,7 +41,7 @@ button{margin-top:20px;padding:12px 20px;font-size:16px;cursor:pointer}
 <p>This Agreement is intended to be fully enforceable in its entirety. The parties agree that all provisions are reasonable, necessary, and binding in perpetuity. Changes must be in writing and signed by both parties. This Agreement does not require any specific jurisdiction to be enforced.</p>
 
 <h2>Sign the NDA</h2>
-<p class="note">Fill in your details below. A signed PDF of this NDA, in the same format as the other signed NDAs, will be downloaded. Your email app will then open with a pre-addressed email to DDGC — attach the downloaded PDF and press Send.</p>
+<p class="note">Fill in your details below and draw your signature in the box. A signed PDF of this NDA, in the same format as the other signed NDAs, will be downloaded with your drawn signature in it. Your email app will then open with a pre-addressed email to DDGC — attach the downloaded PDF and press Send.</p>
 <form id="sign-form">
 <label for="name">Full name</label>
 <input id="name" name="name" required autocomplete="name">
@@ -47,8 +49,9 @@ button{margin-top:20px;padding:12px 20px;font-size:16px;cursor:pointer}
 <input id="email" name="email" type="email" required autocomplete="email">
 <label for="date">Date</label>
 <input id="date" name="date" type="date" required>
-<label for="signature">Type your full name as your signature</label>
-<input id="signature" name="signature" required>
+<label for="sig-pad">Draw your signature in the box</label>
+<canvas id="sig-pad" width="700" height="180"></canvas>
+<button type="button" id="clear-sig">Clear signature</button>
 <label><input type="checkbox" required style="width:auto"> I have read the agreement above and agree to it.</label>
 <button type="submit">Sign NDA</button>
 </form>
@@ -62,12 +65,23 @@ var CLAUSES=[
 ["5. Duration","This Agreement remains in effect indefinitely. Confidentiality obligations survive perpetually and continue to apply to all confidential information disclosed under this Agreement regardless of whether discussion between the parties continue or terminate."],
 ["6. General","This Agreement is intended to be fully enforceable in its entirety. The parties agree that all provisions are reasonable, necessary, and binding in perpetuity. Changes must be in writing and signed by both parties. This Agreement does not require any specific jurisdiction to be enforced."]
 ];
+var canvas=document.getElementById('sig-pad');
+var ctx=canvas.getContext('2d'); ctx.lineWidth=2.5; ctx.lineCap='round'; ctx.strokeStyle='#111';
+var drawing=false, hasSig=false;
+function pos(e){ var r=canvas.getBoundingClientRect(); var t=e.touches?e.touches[0]:e; return {x:(t.clientX-r.left)*(canvas.width/r.width), y:(t.clientY-r.top)*(canvas.height/r.height)}; }
+function start(e){ e.preventDefault(); drawing=true; var p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); }
+function move(e){ if(!drawing) return; e.preventDefault(); var p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); hasSig=true; }
+function stop(){ drawing=false; }
+canvas.addEventListener('mousedown',start); canvas.addEventListener('mousemove',move); canvas.addEventListener('mouseup',stop); canvas.addEventListener('mouseleave',stop);
+canvas.addEventListener('touchstart',start,{passive:false}); canvas.addEventListener('touchmove',move,{passive:false}); canvas.addEventListener('touchend',stop);
+document.getElementById('clear-sig').addEventListener('click',function(){ ctx.clearRect(0,0,canvas.width,canvas.height); hasSig=false; });
 document.getElementById('sign-form').addEventListener('submit', function(e){
   e.preventDefault();
   var name=document.getElementById('name').value.trim();
   var email=document.getElementById('email').value.trim();
   var date=document.getElementById('date').value;
-  var sig=document.getElementById('signature').value.trim();
+  if(!hasSig){ alert('Please draw your signature in the box first.'); return; }
+  var sigImg=canvas.toDataURL('image/png');
   document.getElementById('recip-name').textContent=name;
   document.getElementById('recip-date').textContent=date;
   var jsPDF=window.jspdf.jsPDF;
@@ -93,11 +107,13 @@ document.getElementById('sign-form').addEventListener('submit', function(e){
   add('DISCLOSER: Michael Kamara ___________________ Founder, DDGC   Date: __/__/____',11,false);
   add('RECIPIENT:',11,true);
   add('Name: '+name,11,false);
-  add('Signature: '+sig,11,false);
+  add('Signature:',11,false);
+  if(y>700){doc.addPage(); y=64;}
+  doc.addImage(sigImg,'PNG',M,y,200,52); y+=62;
   add('Date: '+date,11,false);
   doc.save('DDGC-NDA-signed-'+name.replace(/\s+/g,'-')+'.pdf');
   var subject=encodeURIComponent('DDGC NDA signed by '+name);
-  var body=encodeURIComponent('DDGC NDA signed.\n\nName: '+name+'\nEmail: '+email+'\nDate: '+date+'\nSignature (typed): '+sig+'\n\nThe signed NDA PDF is attached.');
+  var body=encodeURIComponent('DDGC NDA signed.\n\nName: '+name+'\nEmail: '+email+'\nDate: '+date+'\n\nThe signed NDA PDF is attached.');
   window.location.href='mailto:mdkamara@ddgc.world?subject='+subject+'&body='+body;
   document.getElementById('done').style.display='block';
 });
