@@ -13,6 +13,7 @@ input{width:100%;padding:10px;font-size:16px;box-sizing:border-box}
 button{margin-top:20px;padding:12px 20px;font-size:16px;cursor:pointer}
 .note{background:#f4f4f4;padding:12px;border-left:4px solid #333}
 #done{display:none;background:#e8f5e9;padding:16px;margin-top:20px}
+#recip-date{text-decoration:underline}
 #sig-pad{border:2px solid #333;width:340px;max-width:100%;height:130px;touch-action:none;background:#fff;cursor:crosshair;display:block}
 .logo-top{text-align:right;margin-bottom:8px}
 .logo-top img{width:120px;height:auto}
@@ -113,7 +114,11 @@ document.getElementById('sign-form').addEventListener('submit', function(e){
   add('This Agreement is made between',11,false);
   add('Divine Dream Group of Companies (DDGC) (Discloser)',11,true);
   add(name+' (Recipient),',11,true);
-  add('On '+niceDate+'.',11,false);
+  doc.setFont('helvetica','normal'); doc.setFontSize(11);
+  var onText='On '+niceDate;
+  doc.text(onText,M,y);
+  doc.line(M+doc.getTextWidth('On '),y+2,M+doc.getTextWidth(onText),y+2);
+  y+=11*1.35+4;
   CLAUSES.forEach(function(c){ add(c[0],12,true); add(c[1],11,false); });
   doc.addPage(); y=64;
   add('Signatures:',12,true);
@@ -127,7 +132,11 @@ document.getElementById('sign-form').addEventListener('submit', function(e){
   if(y>700){doc.addPage(); y=64;}
   doc.addImage(sigImg,'PNG',M,y,200,52); y+=54;
   add('___________________',11,false);
-  add('Date: '+niceDate,11,false);
+  doc.setFont('helvetica','normal'); doc.setFontSize(11);
+  var dateText='Date: '+niceDate;
+  doc.text(dateText,M,y);
+  doc.line(M+doc.getTextWidth('Date: '),y+2,M+doc.getTextWidth(dateText),y+2);
+  y+=11*1.35+4;
   var pdfName='DDGC-NDA-signed-'+name.replace(/\s+/g,'-')+'.pdf';
   var pdfBlob=doc.output('blob');
   var pdfUrl=URL.createObjectURL(pdfBlob);
